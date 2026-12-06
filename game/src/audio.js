@@ -80,6 +80,12 @@ export class SoundBank {
   }
   talk() { this.tone(392, 0.1, 'triangle', 0.1); this.tone(330, 0.12, 'triangle', 0.08, 0.08); }
   creak() { this.noise(0.7, 220, 0.2, 0, 'lowpass'); this.tone(90, 0.6, 'sawtooth', 0.05, 0, 60); }
+  unlock() {
+    this.tone(1200, 0.05, 'square', 0.08);
+    this.tone(900, 0.05, 'square', 0.08, 0.12);
+    this.tone(1500, 0.07, 'square', 0.08, 0.26);
+  }
+  page() { this.noise(0.25, 1800, 0.12, 0, 'highpass'); }
   strike() {
     this.noise(0.12, 3200, 0.3, 0, 'highpass');
     this.tone(1800, 0.09, 'square', 0.06);
@@ -91,6 +97,8 @@ export class SoundBank {
     this.tone(330, 1.0, 'sine', 0.08, 0.3, 660);
   }
   wrong() { this.tone(220, 0.16, 'square', 0.07); this.tone(180, 0.2, 'square', 0.06, 0.12); }
+  // A soft chime when the objective changes, so the player hears progress.
+  objective() { this.tone(880, 0.25, 'sine', 0.1); this.tone(1175, 0.35, 'sine', 0.08, 0.14); }
   win() {
     const notes = [523, 659, 784, 1047];
     notes.forEach((n, i) => this.tone(n, 0.5, 'sine', 0.14, i * 0.16));

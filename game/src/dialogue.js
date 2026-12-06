@@ -34,6 +34,10 @@ export const DIALOGUE = {
     { speaker: 'Anselm', line: 'Then keep them both. A keeper is only the one who shows up on the dark night.' },
   ],
 
+  anselmLampReady: [
+    { speaker: 'Anselm', line: 'I can smell the oil from here — the lamp is ready, and the wick is wet. One spark, Wren. One good spark.' },
+  ],
+
   anselmIdle: [
     { speaker: 'Anselm', line: 'The sea does not wait, and neither does the ship. What does the lamp need next?' },
   ],
@@ -163,6 +167,7 @@ export const DIALOGUE = {
 // Pick Anselm's greeting from what Wren has already done.
 export function anselmGreeting(flags) {
   if (flags.lampLit) return DIALOGUE.anselmLit;
+  if (flags.lampOiled) return DIALOGUE.anselmLampReady;
   if (flags.doorUnlocked) return DIALOGUE.anselmDoorOpen;
   if (flags.hasKey) return DIALOGUE.anselmHasKey;
   if (flags.metAnselm) return DIALOGUE.anselmIdle;

@@ -2,7 +2,8 @@
 //
 // Builds the game, opens with the intro lines, and wires the keyboard:
 // number keys 1-9 activate the hotspots of the current scene in order,
-// Enter advances dialogue, I focuses the inventory, Escape closes dialogue.
+// Enter advances dialogue, I focuses the inventory, S toggles sound,
+// H repeats the current objective, Escape closes dialogue.
 
 import { SCENES } from './scenes.js';
 import { DIALOGUE } from './dialogue.js';
@@ -29,6 +30,14 @@ window.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'i') {
     const first = document.querySelector('.inventory-item');
     if (first) first.focus();
+    return;
+  }
+  if (event.key.toLowerCase() === 's') {
+    game.toggleSound();
+    return;
+  }
+  if (event.key.toLowerCase() === 'h') {
+    game.showToast(game.objectiveHint());
     return;
   }
   const digit = Number.parseInt(event.key, 10);

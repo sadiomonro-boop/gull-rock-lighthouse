@@ -174,6 +174,7 @@ export class Game {
       this.inventory.clearSelection();
       if (spot.id === 'lighthouse-door' && selected === 'key' && !f.doorUnlocked) {
         f.doorUnlocked = true;
+        this.sounds.unlock();
         this.sounds.creak();
         this.say(DIALOGUE.keyOnDoor);
         this.renderScene();
@@ -238,7 +239,7 @@ export class Game {
         if (!f.readLogbook) {
           f.readLogbook = true;
           this.inventory.add('note');
-          this.sounds.pickup();
+          this.sounds.page();
           this.say(DIALOGUE.logbook);
           this.renderScene();
         } else this.say(DIALOGUE.logbookAgain);
@@ -343,7 +344,17 @@ export class Game {
     this.saveToHash();
   }
 
-  // ---- small helpers ----
+  // One line saying what the lamp needs next, from the story state.
+  objectiveHint() {
+    const f = this.flags;
+    if (f.lampLit) return 'The lamp is lit and the ship is safe. Dawn has come.';
+    if (f.lampOiled) return 'The lamp is oiled. Strike the flint on the great lamp.';
+    if (f.doorUnlocked) return 'The door is open. Read Anselm\u2019s logbook inside, then find oil and flint.';
+    if (f.hasKey) return 'You have the brass key. Unlock the lighthouse door with it.';
+    if (f.metAnselm) return 'The key is under the loose stone by the path.';
+    return 'Talk to Anselm by the lighthouse door — he knows where the key is.';
+  }
+
   showToast(text) {
     const toast = $('toast');
     toast.textContent = text;

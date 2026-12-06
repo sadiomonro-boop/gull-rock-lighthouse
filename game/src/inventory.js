@@ -54,6 +54,9 @@ export class Inventory {
   }
 
   render() {
+    // Remember focus so re-rendering the strip never drops the keyboard
+    // user back to the top of the page.
+    const focused = document.activeElement?.dataset?.item ?? null;
     this.listEl.innerHTML = '';
     if (this.items.length === 0) {
       const empty = document.createElement('li');
@@ -70,11 +73,16 @@ export class Inventory {
       button.className = 'inventory-item' + (this.selected === id ? ' selected' : '');
       button.dataset.item = id;
       button.title = item.blurb;
+      button.setAttribute('aria-label', `${item.name}: ${item.blurb}`);
       button.setAttribute('aria-pressed', this.selected === id ? 'true' : 'false');
       button.innerHTML = ITEM_ICONS[id] + `<span>${item.name}</span>`;
       button.addEventListener('click', () => this.select(id));
       li.appendChild(button);
       this.listEl.appendChild(li);
+    }
+    if (focused) {
+      const again = this.listEl.querySelector(`[data-item="${focused}"]`);
+      if (again) again.focus();
     }
   }
 }
