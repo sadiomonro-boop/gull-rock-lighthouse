@@ -1,0 +1,383 @@
+/* The Last Light of Gull Rock — presentation for the painted scenes,
+   the walking keeper, the dialogue box and the inventory strip. */
+
+:root {
+  --ink: #f4ead8;
+  --ink-dim: #c9bda3;
+  --panel: #1d2733;
+  --panel-deep: #141c26;
+  --gold: #f2b544;
+  --gold-soft: #ffd97a;
+  --teal: #2f6f6a;
+  --hotspot: #ffe08a;
+  --danger: #e07856;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0d1218;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+#game {
+  width: min(1280px, 100vw);
+  padding: 12px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---- title bar ---- */
+#titlebar {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#titlebar h1 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+#scene-title {
+  margin: 0;
+  font-style: italic;
+  color: var(--ink-dim);
+  font-size: 15px;
+}
+
+#sound-toggle {
+  margin-left: auto;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid #3a4a5c;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#sound-toggle:hover, #restart-button:hover, #play-again-button:hover {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+
+/* ---- stage: the painted scene ---- */
+#stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 3px solid #31404f;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #16202c;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+}
+
+#scene-art, #scene-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#scene-art svg { transition: opacity 0.45s ease; }
+
+/* Hotspots: invisible buttons with a pulsing ring marker and a label. */
+#hotspot-layer { position: absolute; inset: 0; }
+
+.hotspot {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.hotspot .ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 3px solid var(--hotspot);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255, 224, 138, 0.9), inset 0 0 8px rgba(255, 224, 138, 0.5);
+  animation: pulse 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hotspot .dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--hotspot);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hotspot .tag {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 22px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: rgba(13, 18, 24, 0.88);
+  color: var(--ink);
+  border: 1px solid #4a5a6c;
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 13px;
+  font-family: Georgia, serif;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.hotspot:hover .tag, .hotspot:focus-visible .tag, .hotspot.keyboard-focus .tag {
+  opacity: 1;
+}
+
+.hotspot:hover .ring, .hotspot:focus-visible .ring {
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.95);
+}
+
+.hotspot:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.hotspot.used .ring { border-color: #8fa8b8; box-shadow: none; animation: none; opacity: 0.55; }
+.hotspot.used .dot { background: #8fa8b8; }
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.65; }
+}
+
+/* The walking keeper, drawn as SVG and moved with CSS. */
+#wren {
+  position: absolute;
+  width: 74px;
+  height: 132px;
+  z-index: 2;
+  transform: translate(-50%, -100%);
+  transition: left 0.9s ease-in-out, top 0.9s ease-in-out;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+#wren.walking svg { animation: bob 0.45s ease-in-out infinite alternate; }
+
+@keyframes bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+
+#wren svg { width: 100%; height: 100%; display: block; }
+
+/* Small floating narration line over the scene. */
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: 82%;
+  background: rgba(13, 18, 24, 0.9);
+  border: 1px solid #4a5a6c;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 4;
+  text-align: center;
+}
+
+#toast.show { opacity: 1; }
+
+/* ---- dialogue ---- */
+#dialogue {
+  background: var(--panel);
+  border: 1px solid #3a4a5c;
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+  padding: 12px 18px 10px;
+  min-height: 92px;
+  cursor: pointer;
+}
+
+#dialogue.hidden { display: none; }
+
+#dialogue-speaker {
+  margin: 0 0 4px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+#dialogue-line {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+#dialogue-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-dim);
+  font-style: italic;
+  text-align: right;
+}
+
+/* ---- inventory strip ---- */
+#inventory {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--panel-deep);
+  border: 1px solid #31404f;
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-height: 76px;
+}
+
+#inventory-label {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  flex: 0 0 auto;
+}
+
+#inventory-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 56px;
+  align-items: center;
+}
+
+#inventory-items .empty {
+  color: var(--ink-dim);
+  font-style: italic;
+  font-size: 14px;
+}
+
+.inventory-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: #22303f;
+  border: 2px solid #3a4a5c;
+  border-radius: 8px;
+  padding: 5px 10px 4px;
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+  min-width: 74px;
+}
+
+.inventory-item svg { width: 30px; height: 30px; }
+
+.inventory-item span { font-size: 12px; }
+
+.inventory-item:hover { border-color: var(--gold); }
+
+.inventory-item.selected {
+  border-color: var(--gold);
+  background: #3a2f16;
+  box-shadow: 0 0 10px rgba(242, 181, 68, 0.55);
+}
+
+#inventory-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-dim);
+  font-style: italic;
+  max-width: 240px;
+  text-align: right;
+}
+
+/* ---- footer / ending ---- */
+#helpbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+#helpbar p { margin: 0; font-size: 13px; color: var(--ink-dim); font-style: italic; }
+
+#restart-button, #play-again-button {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid #3a4a5c;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+#ending {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 17, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 50;
+  text-align: center;
+  padding: 24px;
+}
+
+#ending.hidden { display: none; }
+
+#ending h2 {
+  margin: 0;
+  color: var(--gold-soft);
+  font-size: 34px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+#ending p { max-width: 560px; font-size: 17px; line-height: 1.55; margin: 0; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95); }
+
+#ending-stats { color: var(--ink-dim); font-style: italic; font-size: 14px; }
+
+@media (max-width: 720px) {
+  #titlebar h1 { font-size: 20px; }
+  #inventory-hint { display: none; }
+  #dialogue-line { font-size: 16px; }
+}

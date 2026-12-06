@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The Last Light of Gull Rock — a point and click adventure</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="game" aria-label="The Last Light of Gull Rock, a point and click adventure">
+  <header id="titlebar">
+    <h1>The Last Light of Gull Rock</h1>
+    <p id="scene-title">Gull Rock &mdash; Cliff Path</p>
+    <button id="sound-toggle" type="button" aria-pressed="false" title="Toggle sound">Sound: off</button>
+  </header>
+
+  <section id="stage" aria-label="Scene">
+    <div id="scene-art" aria-hidden="true"></div>
+    <div id="hotspot-layer"></div>
+    <div id="wren" aria-hidden="true"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="dialogue" class="hidden" aria-live="polite">
+    <p id="dialogue-speaker"></p>
+    <p id="dialogue-line"></p>
+    <p id="dialogue-hint">Click or press Enter to continue</p>
+  </section>
+
+  <section id="inventory" aria-label="Inventory">
+    <p id="inventory-label">Satchel</p>
+    <ul id="inventory-items"></ul>
+    <p id="inventory-hint">Click an object, then click where to use it. Keys 1&ndash;9 use hotspots.</p>
+  </section>
+
+  <footer id="helpbar">
+    <p>Click a glowing spot to walk there and look, talk, or take. Your keeper remembers what you have done.</p>
+    <button id="restart-button" type="button">Start over</button>
+  </footer>
+
+  <section id="ending" class="hidden" role="dialog" aria-label="Ending">
+    <h2>Dawn breaks over Gull Rock</h2>
+    <p id="ending-text"></p>
+    <p id="ending-stats"></p>
+    <button id="play-again-button" type="button">Play again</button>
+  </section>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
