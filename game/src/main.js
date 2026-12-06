@@ -9,11 +9,15 @@ import { SCENES } from './scenes.js';
 import { DIALOGUE } from './dialogue.js';
 import { Game } from './engine.js';
 
+// A fresh visit (no hash) opens with the intro lines. Capture this before
+// the Game constructor, which writes the hash state on first render.
+const fresh = !location.hash;
+
 const game = new Game();
 
 // Show the opening lines on a fresh visit; a shared hash state opens
 // straight into that saved moment instead.
-if (!location.hash) {
+if (fresh) {
   game.say(DIALOGUE.intro);
 }
 

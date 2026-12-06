@@ -116,7 +116,9 @@ export class Game {
     wren.style.left = `${this.wrenPos.x}%`;
     wren.style.top = `${this.wrenPos.y}%`;
     if (this.sceneId === 'cliff') this.placeAnselm();
-    if (first) this.showToast('Click a glowing spot. Talk to Anselm first — he knows where the key is.');
+    // The toast always says what the lamp needs next, so it can never
+    // contradict the visible state after a scene change or an item use.
+    this.showToast(this.objectiveHint());
     this.saveToHash();
   }
 
@@ -195,6 +197,9 @@ export class Game {
       }
       this.sounds.wrong();
       this.say(DIALOGUE.wrongItem);
+      // The selection is cleared above, so the "Holding the …" toast must
+      // go too — fall back to the current objective instead.
+      this.showToast(this.objectiveHint());
       return;
     }
 
@@ -345,11 +350,18 @@ export class Game {
   }
 
   // One line saying what the lamp needs next, from the story state.
+  // Every branch names only what is still undone, so the toast that
+  // shows this hint can never contradict the visible state.
   objectiveHint() {
     const f = this.flags;
     if (f.lampLit) return 'The lamp is lit and the ship is safe. Dawn has come.';
     if (f.lampOiled) return 'The lamp is oiled. Strike the flint on the great lamp.';
-    if (f.doorUnlocked) return 'The door is open. Read Anselm\u2019s logbook inside, then find oil and flint.';
+    if (f.doorUnlocked) {
+      if (!f.readLogbook) return 'The door is open. Read Anselm\u2019s logbook inside.';
+      if (!f.hasOil) return 'The logbook says oil first, then flint. Oil is in the shed outside.';
+      if (!f.hasFlint) return 'Oil in hand. The flint is in the drawer inside.';
+      return 'Oil and flint in hand. Climb to the lamp room.';
+    }
     if (f.hasKey) return 'You have the brass key. Unlock the lighthouse door with it.';
     if (f.metAnselm) return 'The key is under the loose stone by the path.';
     return 'Talk to Anselm by the lighthouse door — he knows where the key is.';
